@@ -1,3 +1,4 @@
+const localMode=document.documentElement.dataset.mode==='local';
 const $=s=>document.querySelector(s);
 let chats=[],active=null,busy=false,controller=null;
 try{const saved=JSON.parse(localStorage.getItem('kotha.chats')||'[]');if(Array.isArray(saved))chats=saved.filter(c=>typeof c.id==='string'&&typeof c.title==='string'&&Array.isArray(c.messages)&&c.messages.every(m=>['user','assistant'].includes(m.role)&&typeof m.content==='string'));}catch{}
@@ -23,11 +24,24 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){
 document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{if(busy)return;$('#prompt').value=b.dataset.prompt;$('#prompt').focus();$('#prompt').dispatchEvent(new Event('input'));});
 $('#stop').onclick=()=>controller?.abort();
 $('#composer').onsubmit=async e=>{e.preventDefault();const text=$('#prompt').value.trim();if(!text||busy)return;note('');if(!current()){active=crypto.randomUUID();chats.unshift({id:active,title:text.slice(0,52),messages:[]});}const c=current();c.messages.push({role:'user',content:text});const input=c.messages.filter(m=>m.content);const answer={role:'assistant',content:''};c.messages.push(answer);$('#prompt').value='';$('#prompt').style.height='auto';busyState(true);render();scroll();controller=new AbortController();let completed=false;
- try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:input}),signal:controller.signal});if(!response.ok){const err=await response.json();throw Error(err.error||'Unable to send your message.');}const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
+ try{if(localMode){
+  const reply=localReply(text);
+  for(const chunk of reply.match(/.{1,16}/gs)||[]){
+   controller.signal.throwIfAborted();answer.content+=chunk;
+   format($('#messages').lastElementChild.querySelector('.content'),answer.content);scroll();
+   await new Promise(resolve=>setTimeout(resolve,20));
+  }
+  return;
+ }
+ const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:input}),signal:controller.signal});if(!response.ok){const err=await response.json();throw Error(err.error||'Unable to send your message.');}const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
  const consume=packet=>{for(const line of packet.split('\n')){if(!line.startsWith('data:'))continue;const raw=line.slice(5).trim();if(raw==='[DONE]')continue;const event=JSON.parse(raw);if(event.type==='response.output_text.delta'||event.type==='response.refusal.delta'){answer.content+=event.delta;const last=$('#messages').lastElementChild?.querySelector('.content');if(last)format(last,answer.content);scroll();}if(event.type==='response.completed')completed=true;if(event.type==='response.failed'||event.type==='error')throw Error('The AI service could not finish this answer. Please try again.');if(event.type==='response.incomplete')throw Error('The answer reached its limit. Ask a follow-up to continue.');}};
  while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true}).replace(/\r\n/g,'\n');let index;while((index=buffer.indexOf('\n\n'))>=0){consume(buffer.slice(0,index));buffer=buffer.slice(index+2);}}
  if(buffer.trim())consume(buffer);if(!completed)throw Error('Connection ended before the answer was complete. Please try again.');
  }catch(err){note(err.name==='AbortError'?'Response stopped.':err.message);if(!answer.content){c.messages=c.messages.filter(m=>m!==answer);c.messages.pop();$('#prompt').value=text;}}
  finally{busyState(false);save();render();scroll();$('#prompt').focus();controller=null;}
 };
-fetch('/api/status').then(r=>r.json()).then(s=>{$('#mode').textContent=s.mode==='demo'?'Demo mode':'AI connected';$('#disclaimer').textContent=s.mode==='demo'?'Demo mode uses prepared examples.':'AI can make mistakes.';$('#connectionInfo').textContent=s.mode==='demo'?'Demo mode is active. Replies are prepared examples until an AI key is configured.':'Connected to OpenAI · '+s.model;}).catch(()=>{$('#mode').textContent='Offline';note('Cannot reach the server. Please refresh.');});render();
+if(localMode){
+ $('#mode').textContent='Local bot';
+ $('#disclaimer').textContent='Rule-based replies · No AI model or API';
+ $('#connectionInfo').textContent='Runs in your browser. Limited, rule-based answers; no external API or AI model.';
+}else fetch('/api/status').then(r=>r.json()).then(s=>{$('#mode').textContent=s.mode==='demo'?'Demo mode':'AI connected';$('#disclaimer').textContent=s.mode==='demo'?'Demo mode uses prepared examples.':'AI can make mistakes.';$('#connectionInfo').textContent=s.mode==='demo'?'Demo mode is active. Replies are prepared examples until an AI key is configured.':'Connected to OpenAI · '+s.model;}).catch(()=>{$('#mode').textContent='Offline';note('Cannot reach the server. Please refresh.');});render();

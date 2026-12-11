@@ -2,6 +2,14 @@
 
 A personal ChatGPT-style text chat app, with a responsive interface, Bengali/English/Banglish prompts, streamed responses, stop generation, browser-local history and search, deletion, copy, Markdown export, code blocks, and light/dark themes. Requires Node.js 24+. No dependencies.
 
+## GitHub Pages
+
+Visit https://abdurrohimanabrar-bit.github.io/Kotha-Ai/ . GitHub Pages serves the root `index.html`, which loads assets with relative paths so the repository subpath works. `.nojekyll` prevents README/theme rendering.
+
+The Pages version is a browser-only, rule-based bot: greetings, two-number arithmetic, and prepared learning/coding/planning tips. It requires no API key or backend and makes no AI API requests. It is not a generative AI model. Chat history, copy, stop, search, themes and export work in the browser. Keep Pages configured to deploy from `main` → `/ (root)`.
+
+`public/index.html` remains the Node-server entry point; root `index.html` selects local mode and loads `public/local.js`. Update both entry points when changing shared markup.
+
 ## Run
 
 1. Run `npm start`.
