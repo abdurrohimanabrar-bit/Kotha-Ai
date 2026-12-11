@@ -39,3 +39,9 @@ Reviewed official resources before implementation:
 - Tried the ChatGPT overview and Anthropic/Claude overview and documentation; their pages returned HTTP 403 in this environment. No claim of hands-on comparison of those products is made.
 
 Design conclusions: keep the composer central, preserve multi-turn context, make loading and interruption visible, separate browser history from model context, and label demo output honestly. This app recreates common chat interactions; it is not OpenAI's proprietary ChatGPT product or a newly trained foundation model.
+
+## WordPress plugin
+
+Download [wordpress/kotha-ai.zip](wordpress/kotha-ai.zip) and install via **Plugins → Add New Plugin → Upload Plugin**, then activate. Add a **Shortcode** block with `[kotha_ai]` to a page (Elementor: Shortcode widget). Optional height: `[kotha_ai height="900"]`. Use a full-width page template if desired.
+
+Plugin source is in `wordpress/kotha-ai/`. This packages the API-free, rule-based browser version, isolated from theme styling in a same-origin iframe. No Node server is needed. Browser embedding, asset loading, local replies and saved history were tested; activation on a real WordPress installation has not been tested in this environment. Custom plugin installation must be available on your hosting plan.
