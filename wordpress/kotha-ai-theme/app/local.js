@@ -1,0 +1,13 @@
+// Browser-only, bounded rules. No network requests or generated AI answers.
+function localReply(message){
+ const text=message.trim();
+ const calc=text.replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)).match(/^(-?\d+(?:\.\d+)?)\s*([+\-*/×÷])\s*(-?\d+(?:\.\d+)?)\s*\??$/);
+ if(calc){const a=Number(calc[1]),b=Number(calc[3]);if(['/', '÷'].includes(calc[2])&&b===0)return 'শূন্য দিয়ে ভাগ করা যায় না। / Division by zero is undefined.';const result={'+':()=>a+b,'-':()=>a-b,'*':()=>a*b,'×':()=>a*b,'/':()=>a/b,'÷':()=>a/b}[calc[2]]();return Number.isFinite(result)?`${text.replace(/\?$/,'')} = ${Number(result.toPrecision(12))}`:'এই সংখ্যাগুলো হিসাবের সীমার বাইরে।';}
+ if(/^(hi|hello|hey|হাই|হ্যালো|সালাম|assalamu alaikum|আসসালামু আলাইকুম)[!.\s]*$/i.test(text))return 'হ্যালো! আমি Kotha। API ছাড়া তোমার ব্রাউজারেই চলছি। আমি সাধারণ হিসাব, শেখার টিপস ও কিছু নির্দিষ্ট প্রশ্নের উত্তর দিতে পারি।\n\nযেমন: 12 * 8, learning plan, অথবা help। আমি ChatGPT-এর মতো নতুন উত্তর তৈরি করা AI নই।';
+ if(/^(thanks|thank you|ধন্যবাদ)[!.\s]*$/i.test(text))return 'স্বাগতম! আর কোনো সহজ হিসাব বা শেখার টিপস লাগলে বলো।';
+ if(/help|কি পারো|কী পারো|ki paro/i.test(text))return 'এই স্থানীয় বটে যা করতে পারো:\n\n• hello লিখে কথা শুরু\n• দুই সংখ্যার হিসাব: 25 + 17, 9 * 6\n• learning plan: শেখার একটি নমুনা পরিকল্পনা\n• Python palindrome: কোডের একটি নমুনা\n• business ideas: কিছু প্রস্তুত ধারণা\n\nআমার উত্তর সীমিত নিয়মভিত্তিক। সাধারণ জ্ঞান বা যেকোনো প্রশ্নের নতুন উত্তর তৈরি করতে পারি না।';
+ if(/palindrome/i.test(text))return 'Prepared code example:\n\n```python\ndef is_palindrome(word):\n    word = word.casefold()\n    return word == word[::-1]\n\nprint(is_palindrome("level"))  # True\n```\n\nThe function compares a word with its reversed version, ignoring letter case.';
+ if(/business|idea|ব্যবসা/i.test(text))return 'Prepared ideas to explore:\n\n1. Online tutoring in a subject you know.\n2. Social media design for local shops.\n3. Handmade products sold online.\n4. Website setup for small businesses.\n5. Bengali proofreading or translation.\n\nStart by talking to potential customers and checking costs. These are examples, not a personalised business assessment.';
+ if(/learn|plan|routine|শিখ|শেখ|পরিকল্পনা|কঠিন বিষয়/i.test(text))return 'শেখার একটি নমুনা পরিকল্পনা:\n\n১. একটি ছোট বিষয় বেছে নাও।\n২. প্রথম দিনে মূল ধারণা পড়ো।\n৩. পরের দুই দিন ছোট উদাহরণ অনুশীলন করো।\n৪. চতুর্থ ও পঞ্চম দিনে একটি ছোট কাজ তৈরি করো।\n৫. শেষ দুই দিনে ভুলগুলো ঠিক করো ও নিজের ভাষায় বিষয়টি বোঝাও।\n\nপ্রতিদিন ২৫ মিনিট দিয়ে শুরু করতে পারো। এটি আগে থেকে লেখা একটি সাধারণ পরিকল্পনা।';
+ return 'এই প্রশ্নের উত্তর আমার স্থানীয় নিয়মগুলোতে নেই। আমি সীমিত rule-based bot—কোনো AI model যুক্ত নেই।\n\n“help”, “hello”, “12 + 8”, “learning plan” বা “Python palindrome” চেষ্টা করো।';
+}

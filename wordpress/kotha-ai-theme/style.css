@@ -1,0 +1,10 @@
+/*
+Theme Name: Kotha AI
+Description: A full-screen, browser-only chatbot home page with standard WordPress pages and posts. Replies are rule-based; no AI model or API is included.
+Version: 1.0.0
+Author: Kotha AI
+Requires at least: 6.0
+Requires PHP: 7.4
+Text Domain: kotha-ai-theme
+*/
+body{margin:0;background:#101512;color:#edf1e8;font:16px/1.7 system-ui,sans-serif}a{color:#c2eea4}.kotha-frame{display:block;width:100%;height:100vh;height:100dvh;border:0}.admin-bar .kotha-frame{height:calc(100vh - 32px);height:calc(100dvh - 32px)}.kotha-content{max-width:900px;margin:0 auto;padding:32px 24px}.kotha-content img{max-width:100%;height:auto}.kotha-content article{margin-bottom:40px}.kotha-content input,.kotha-content button{font:inherit}.screen-reader-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.screen-reader-text:focus{position:fixed;top:0;left:0;width:auto;height:auto;clip-path:none;background:#101512;padding:10px;z-index:100001}@media(max-width:782px){.admin-bar .kotha-frame{height:calc(100vh - 46px);height:calc(100dvh - 46px)}}

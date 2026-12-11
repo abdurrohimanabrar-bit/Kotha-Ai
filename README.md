@@ -45,3 +45,9 @@ Design conclusions: keep the composer central, preserve multi-turn context, make
 Download [wordpress/kotha-ai.zip](wordpress/kotha-ai.zip) and install via **Plugins → Add New Plugin → Upload Plugin**, then activate. Add a **Shortcode** block with `[kotha_ai]` to a page (Elementor: Shortcode widget). Optional height: `[kotha_ai height="900"]`. Use a full-width page template if desired.
 
 Plugin source is in `wordpress/kotha-ai/`. This packages the API-free, rule-based browser version, isolated from theme styling in a same-origin iframe. No Node server is needed. Browser embedding, asset loading, local replies and saved history were tested; activation on a real WordPress installation has not been tested in this environment. Custom plugin installation must be available on your hosting plan.
+
+## WordPress theme
+
+Download [wordpress/kotha-ai-theme.zip](wordpress/kotha-ai-theme.zip). In WordPress use **Appearance → Themes → Add New Theme → Upload Theme → Install Now → Activate**. The homepage shows the chatbot directly, without a shortcode or plugin. Activating it changes your site's theme appearance; other posts/pages use a basic content layout. Existing content is retained. Custom theme uploads must be supported by your hosting plan.
+
+Theme source: `wordpress/kotha-ai-theme/`. It includes the same API-free, limited rule-based chatbot. Actual WordPress theme activation has not been tested here.
